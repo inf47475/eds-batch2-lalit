@@ -1,20 +1,126 @@
 footer {
-  background-color: var(--light-color);
+  background-color: #1d5df5;
+  color: #fff;
   font-size: var(--body-font-size-xs);
 }
 
-footer .footer > div {
+.footer > div {
   margin: auto;
   max-width: 1200px;
-  padding: 40px 24px 24px;
+  padding: 48px 24px 28px;
 }
 
-footer .footer p {
+.footer p {
   margin: 0;
 }
 
+.footer .columns > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 32px 24px;
+}
+
+.footer .columns > div > div {
+  min-width: 0;
+}
+
+.footer .columns > div > div > p:first-child {
+  margin-bottom: 12px;
+  color: #fff;
+  font-family: var(--heading-font-family);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.footer .columns h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.footer .columns ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer .columns a:any-link {
+  color: #fff;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.footer .columns a:focus-visible {
+  border-radius: 2px;
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.footer .columns > div > div:last-child > p:not(:first-child) {
+  display: inline-flex;
+  margin: 4px 12px 0 0;
+  vertical-align: middle;
+}
+
+.footer .columns > div > div:last-child a {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #111;
+  transition: transform 0.2s ease;
+}
+
+.footer .columns > div > div:last-child a[href*="youtube"] {
+  background-color: #f00;
+}
+
+.footer .columns > div > div:last-child a[href*="facebook"] {
+  background-color: #0866ff;
+}
+
+.footer .columns > div > div:last-child a[href*="instagram"] {
+  background: linear-gradient(45deg, #feda75, #fa7e1e 35%, #d62976 65%, #962fbf);
+}
+
+.footer .columns > div > div:last-child img {
+  display: block;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.footer .columns a:any-link:hover {
+  opacity: 0.78;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.footer .columns > div > div:last-child a:hover {
+  transform: translateY(-3px);
+}
+
+@media (width >= 600px) {
+  .footer > div {
+    padding: 48px 32px 28px;
+  }
+
+  .footer .columns > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (width >= 900px) {
-  footer .footer > div {
-    padding: 40px 32px 24px;
+  .footer .columns > div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

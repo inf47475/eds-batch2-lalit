@@ -38,6 +38,9 @@
 
   /* nav height */
   --nav-height: 64px;
+
+  /* button color */
+  --button-background-color: #111;
 }
 
 /* fallback fonts */

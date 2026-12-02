@@ -37,22 +37,18 @@ if (window.trustedTypes && window.trustedTypes.createPolicy) {
   });
 }
 
-/**
- * load fonts.css and set a session storage flag
- */
+// Loads fonts.css and caches the loaded state for this session.
 async function loadFonts() {
   await loadCSS(`${window.hlx.codeBasePath}/styles/fonts.css`);
   try {
-    if (!window.location.hostname.includes('localhost')) sessionStorage.setItem('fonts-loaded', 'true');
+    if (!window.location.hostname.includes('localhost')) {
+      sessionStorage.setItem('fonts-loaded', 'true');
+    }
   } catch (e) {
-    // do nothing
   }
 }
 
-/**
- * Turns `/widgets/...` links into widget blocks.
- * @param {Element} main The container element
- */
+// Links to the product index and cart storage key.
 function buildWidgetAutoBlocks(main) {
   const widgetLinks = [...main.querySelectorAll('a[href*="/widgets/"]')];
   widgetLinks.forEach((link) => {
@@ -73,16 +69,40 @@ function buildWidgetAutoBlocks(main) {
   });
 }
 
-/**
- * Builds all synthetic blocks in a container element.
- * @param {Element} main The container element
- */
+function buildCategoryProductList(main) {
+  if (main !== document.querySelector('main')
+    || !/^\/category\/[^/]+\/?$/i.test(window.location.pathname)
+    || main.querySelector('.product-list')) return;
+
+  const section = document.createElement('div');
+  section.append(buildBlock('product-list', ''));
+  main.append(section);
+}
+
+function buildAccountPage(main) {
+  if (main !== document.querySelector('main')) return;
+  const accountPath = window.location.pathname.replace(/\/+$/, '') || '/';
+  if (!['/account', '/account/order'].includes(accountPath)) return;
+
+  const section = document.createElement('div');
+  section.append(buildBlock('account', ''));
+  main.classList.remove('error');
+  main.replaceChildren(section);
+}
+
+function buildUserAccountBlock(main) {
+  main.querySelectorAll('.columns.user-account').forEach((block) => {
+    block.classList.remove('columns', 'user-account');
+    block.classList.add('useraccount');
+    block.replaceChildren();
+  });
+}
+
+
 function buildAutoBlocks(main) {
   try {
-    // auto load `*/fragments/*` references
     const fragments = [...main.querySelectorAll('a[href*="/fragments/"]')].filter((f) => !f.closest('.fragment'));
     if (fragments.length > 0) {
-      // eslint-disable-next-line import/no-cycle
       import('../blocks/fragment/fragment.js').then(({ loadFragment }) => {
         fragments.forEach(async (fragment) => {
           try {
@@ -90,38 +110,32 @@ function buildAutoBlocks(main) {
             const frag = await loadFragment(pathname);
             fragment.parentElement.replaceWith(...frag.children);
           } catch (error) {
-            // eslint-disable-next-line no-console
             console.error('Fragment loading failed', error);
           }
         });
       });
     }
     buildWidgetAutoBlocks(main);
+    buildUserAccountBlock(main);
+    buildAccountPage(main);
   } catch (error) {
-    // eslint-disable-next-line no-console
     console.error('Auto Blocking failed', error);
   }
 }
 
-/**
- * Decorates formatted links to style them as buttons.
- * @param {HTMLElement} main The main container element
- */
+
 function decorateButtons(main) {
   main.querySelectorAll('p a[href]').forEach((a) => {
     a.title = a.title || a.textContent;
     const p = a.closest('p');
     const text = a.textContent.trim();
 
-    // quick structural checks
     if (a.querySelector('img') || p.textContent.trim() !== text) return;
 
-    // skip URL display links
     try {
       if (new URL(a.href).href === new URL(text, window.location).href) return;
     } catch { /* continue */ }
 
-    // require authored formatting for buttonization
     const strong = a.closest('strong');
     const em = a.closest('em');
     if (!strong && !em) return;
@@ -150,15 +164,13 @@ function decorateButtons(main) {
 export function decorateMain(main) {
   decorateIcons(main);
   buildAutoBlocks(main);
+  buildCategoryProductList(main);
   decorateSections(main);
   decorateBlocks(main);
   decorateButtons(main);
 }
 
-/**
- * Loads everything needed to get to LCP.
- * @param {Element} doc The container element
- */
+// Loads everything needed to get to LCP.
 async function loadEager(doc) {
   document.documentElement.lang = 'en';
   decorateTemplateAndTheme();
@@ -179,10 +191,7 @@ async function loadEager(doc) {
   }
 }
 
-/**
- * Loads everything that doesn't need to be delayed.
- * @param {Element} doc The container element
- */
+// Loads everything that doesn't need to be delayed.
 async function loadLazy(doc) {
   loadHeader(doc.querySelector('body > header'));
 
@@ -199,13 +208,9 @@ async function loadLazy(doc) {
   loadFonts();
 }
 
-/**
- * Loads everything that happens a lot later,
- * without impacting the user experience.
- */
+// Loads everything that can be postponed until after the main content is loaded.
 function loadDelayed() {
   import('./consent-check.js');
-  // load anything that can be postponed to the latest here
 }
 
 async function loadPage() {
