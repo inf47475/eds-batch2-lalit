@@ -1,3 +1,5 @@
+const AUTOPLAY_INTERVAL = 2000;
+
 function updateActiveSlide(slide) {
   const block = slide.closest('.carousel');
   const slideIndex = Number(slide.dataset.slideIndex);
@@ -105,6 +107,14 @@ function bindEvents(block) {
   block.querySelectorAll('.carousel-slide').forEach((slide) => {
     observer.observe(slide);
   });
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.setInterval(() => {
+      if (!document.hidden && !block.matches(':hover, :focus-within')) {
+        showSlide(block, Number(block.dataset.activeSlide) + 1);
+      }
+    }, AUTOPLAY_INTERVAL);
+  }
 }
 
 function createSlide(row, slideIndex, carouselId) {
